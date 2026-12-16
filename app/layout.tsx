@@ -17,13 +17,22 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CV Studio - The job search & interview system that never leaves your machine",
+  title: "CV Studio - Built by Liran Zehavi",
   description:
-    "A calm, local-first job search and interview tool: company radar and Gmail sync, fact-locked CVs, an invisible macOS teleprompter, and a stereo interview recorder. Your own API key, local Ollama, or no AI at all.",
+    "CV Studio by Liran Zehavi: a calm, local-first job search and interview tool. Company radar and Gmail sync, fact-locked CVs, an invisible macOS teleprompter, and a stereo interview recorder. Your own API key, local Ollama, or no AI at all.",
+  authors: [{ name: "Liran Zehavi", url: "https://www.linkedin.com/in/liranzehavi/" }],
+  creator: "Liran Zehavi",
   openGraph: {
-    title: "CV Studio",
-    description: "The job search & interview system that never leaves your machine.",
+    title: "CV Studio - Built by Liran Zehavi",
+    description:
+      "A local-first job search and interview system built by Liran Zehavi. Company radar, fact-locked CVs, an invisible interview HUD, and a stereo recorder that never leaves your machine.",
+    siteName: "CV Studio by Liran Zehavi",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "CV Studio - Built by Liran Zehavi",
+    description: "The job search & interview system that never leaves your machine. Built by Liran Zehavi.",
   },
 };
 

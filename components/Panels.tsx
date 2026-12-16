@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ContactForm } from "./ContactForm";
-import { GateDiagram, HudDiagram, RadarDiagram, StereoDiagram } from "./Diagrams";
+import { HudCrop, RadarCrop, StereoCrop, TailorCrop } from "./ProductUI";
+import { VIEWS } from "./Tour";
 import { LogoMark } from "./Logo";
 import { MobilePen } from "./Pen";
 import { COFFEE_URL, LINKEDIN_URL, REPO_URL, SETUP_COMMAND } from "@/lib/site";
@@ -14,11 +15,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
 type Props = {
-  active: number;
   reached: number;
   desktop: boolean;
   stars: number | null;
   jump: (i: number, anchor?: string) => void;
+  openTour: (view: number) => void;
 };
 
 function Panel({ i, seen, children, className = "" }: { i: number; seen: boolean; children: ReactNode; className?: string }) {
@@ -44,29 +45,20 @@ function Panel({ i, seen, children, className = "" }: { i: number; seen: boolean
 /* The value callout: one unmistakable block per panel. */
 function Callout({
   lines,
-  Sketch,
   compact = false,
   className = "",
 }: {
   lines: [ReactNode, ReactNode];
-  Sketch?: ComponentType;
   compact?: boolean;
   className?: string;
 }) {
   return (
-    <aside className={`callout ${compact ? "p-6" : "p-6 md:p-7"} ${className}`}>
-      <div className="flex items-start justify-between gap-6">
-        <p className="t-label inline-flex shrink-0 items-center gap-2 bg-ink px-2.5 py-1 font-bold text-paper">
-          <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
-          What it actually does
-        </p>
-        {Sketch && (
-          <div className="aspect-[240/150] w-[clamp(110px,10.5vw,150px)] shrink-0">
-            <Sketch />
-          </div>
-        )}
-      </div>
-      <div className={`${Sketch ? "mt-4" : "mt-5"} space-y-3 text-[17px] leading-[1.5] text-ink`}>
+    <aside className={`callout ${compact ? "p-6" : "p-5 md:p-6"} ${className}`}>
+      <p className="t-label inline-flex shrink-0 items-center gap-2 bg-ink px-2.5 py-1 font-bold text-paper">
+        <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
+        What it actually does
+      </p>
+      <div className={`${compact ? "mt-5 text-[17px]" : "callout-text mt-4 text-[16px]"} space-y-3 leading-[1.5] text-ink`}>
         <p className="font-semibold">{lines[0]}</p>
         <p className="font-medium">{lines[1]}</p>
       </div>
@@ -87,6 +79,11 @@ function TitlePanel({ seen }: { seen: boolean }) {
           <span className="hidden md:inline"> </span>
           <span className="block md:inline">Studio</span>
         </h1>
+        <p className="mt-6 flex items-center gap-3 text-[clamp(1.05rem,1.5vw,1.35rem)] font-bold tracking-[-0.01em] text-ink md:mt-8">
+          <span aria-hidden className="h-[1.5px] w-8 bg-ink" />
+          A tool by Liran Zehavi
+          <span aria-hidden className="h-[1.5px] w-8 bg-ink" />
+        </p>
       </div>
       <p className="t-label absolute bottom-8 left-6 flex items-center gap-3 font-bold text-ink md:bottom-[9vh] md:left-[8vw]">
         <span aria-hidden className="hidden md:inline">→</span>
@@ -100,7 +97,7 @@ function TitlePanel({ seen }: { seen: boolean }) {
 
 /* --- 02-05 --- */
 
-type Quote = { lines: string[]; does: [ReactNode, ReactNode]; Sketch: ComponentType };
+type Quote = { lines: string[]; does: [ReactNode, ReactNode]; crop: (openTour: (v: number) => void) => ReactNode };
 
 const QUOTES: Quote[] = [
   {
@@ -113,7 +110,7 @@ const QUOTES: Quote[] = [
       "Point CV Studio at the companies you actually want to work for and connect your Gmail job alerts. It scans open roles automatically, pulls every matching position into one clean board, and flags companies you already applied to so you never embarrass yourself by applying twice.",
       "Instead of juggling browser tabs and messy spreadsheets, you see every active lead, status, and follow-up date in one place on your computer.",
     ],
-    Sketch: RadarDiagram,
+    crop: (open) => <RadarCrop onTailor={() => open(1)} />,
   },
   {
     lines: [
@@ -124,7 +121,7 @@ const QUOTES: Quote[] = [
       "Paste a job description and CV Studio rewrites your resume and cover letter to highlight the parts of your real background that match that specific role.",
       "Before anything is saved, a built-in fact check compares every line against your master CV and blocks any invented titles, fake skills, or inflated claims. You get a tailored application you can actually defend in an interview.",
     ],
-    Sketch: GateDiagram,
+    crop: () => <TailorCrop />,
   },
   {
     lines: [
@@ -136,7 +133,7 @@ const QUOTES: Quote[] = [
       "Before each call, CV Studio builds a concise interview brief tailored to who you are speaking with (recruiter, hiring manager, or peer) in your preferred language, even if your CV is in another language.",
       "During the video call, your key talking points, metrics, and questions sit in a floating macOS Menu Bar window that stays completely invisible when you share your screen on Zoom, Meet, or Teams.",
     ],
-    Sketch: HudDiagram,
+    crop: () => <HudCrop />,
   },
   {
     lines: [
@@ -147,15 +144,40 @@ const QUOTES: Quote[] = [
       "A lightweight desktop recorder captures the interviewer's voice on one audio channel and your microphone on the other (Mac and Windows), then feeds the call back into CV Studio to surface missed opportunities and sharpen your answers for the next round.",
       "Everything stays stored locally on your machine. Connect your own AI key (Gemini, Claude, or OpenAI), run completely offline with local Ollama, or use the app with zero AI at all.",
     ],
-    Sketch: StereoDiagram,
+    crop: () => <StereoCrop />,
   },
 ];
 
-function QuotePanel({ i, q, seen, live }: { i: number; q: Quote; seen: boolean; live: boolean }) {
+/* A 1:1 crop of the real UI, framed like a plate in an architectural drawing. */
+function UICard({ view, openTour, children }: { view: number; openTour: (v: number) => void; children: ReactNode }) {
+  return (
+    <figure className="border-[1.5px] border-ink bg-card">
+      <figcaption className="flex items-center justify-between gap-3 border-b-[1.5px] border-ink py-1.5 pl-3.5 pr-1.5">
+        <span className="t-label flex min-w-0 items-center gap-2 text-meta">
+          <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-signal" />
+          <span className="truncate">
+            <span className="font-bold text-ink">{VIEWS[view].tab}</span> · Demo data
+          </span>
+        </span>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => openTour(view)}
+          className="t-label h-8 shrink-0 bg-ink px-3 font-bold text-paper transition-colors duration-300 ease-bass hover:bg-signal"
+        >
+          [ Expand Full UI <span aria-hidden>↗</span> ]
+        </button>
+      </figcaption>
+      <div className="p-3.5 md:p-4">{children}</div>
+    </figure>
+  );
+}
+
+function QuotePanel({ i, q, seen, openTour }: { i: number; q: Quote; seen: boolean; openTour: (v: number) => void }) {
   return (
     <Panel i={i} seen={seen}>
       <div className="grid flex-1 grid-cols-1 content-center gap-10 md:grid-cols-12 md:items-center md:gap-x-[4vw]">
-        <figure data-in style={stagger(0)} className="md:col-span-6">
+        <figure data-in style={stagger(0)} className="md:col-span-5">
           <blockquote className="t-quote space-y-[2.2vh] text-ink">
             {q.lines.map((line, k) => (
               <p key={k} className="relative">
@@ -176,8 +198,11 @@ function QuotePanel({ i, q, seen, live }: { i: number; q: Quote; seen: boolean; 
           <figcaption className="t-label mt-[3.5vh] text-meta">- A job seeker, before CV Studio</figcaption>
         </figure>
 
-        <div data-in data-live={live} style={stagger(1)} className="sketch md:col-span-6">
-          <Callout lines={q.does} Sketch={q.Sketch} />
+        <div data-in style={stagger(1)} className="flex flex-col gap-4 md:col-span-7">
+          <UICard view={i - 1} openTour={openTour}>
+            {q.crop(openTour)}
+          </UICard>
+          <Callout lines={q.does} />
         </div>
       </div>
     </Panel>
@@ -278,6 +303,9 @@ function TalkAndSupport({ stars }: { stars: number | null }) {
   return (
     <div>
       <ZoneLabel n="02" title="Talk product & support" />
+      <h3 className="mt-4 text-[clamp(1.5rem,2.3vw,2.1rem)] font-black leading-none tracking-[-0.035em] text-ink">
+        Built by Liran Zehavi
+      </h3>
       <div className="mt-4 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
         <div className="flex flex-col gap-2.5">
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="btn btn-solid h-12 px-4 text-[15px]">
@@ -377,13 +405,13 @@ function PunchPanel({ seen, stars, jump }: { seen: boolean; stars: number | null
   );
 }
 
-export function Panels({ active, reached, desktop, stars, jump }: Props) {
+export function Panels({ reached, desktop, stars, jump, openTour }: Props) {
   const seen = (i: number) => !desktop || i <= reached;
   return (
     <>
       <TitlePanel seen={seen(0)} />
       {QUOTES.map((q, k) => (
-        <QuotePanel key={k} i={k + 1} q={q} seen={seen(k + 1)} live={!desktop || active === k + 1} />
+        <QuotePanel key={k} i={k + 1} q={q} seen={seen(k + 1)} openTour={openTour} />
       ))}
       <PunchPanel seen={seen(5)} stars={stars} jump={jump} />
     </>

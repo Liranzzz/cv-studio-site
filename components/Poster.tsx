@@ -7,6 +7,7 @@ import { PenGradient } from "./Pen";
 import { useStars } from "@/lib/hooks";
 import { REPO_URL, STARS_API } from "@/lib/site";
 import { Panels, NAMES, PANEL_COUNT } from "./Panels";
+import { Tour } from "./Tour";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -32,6 +33,7 @@ export function Poster() {
   const [desktop, setDesktop] = useState(false);
   const [active, setActive] = useState(0);
   const [reached, setReached] = useState(0);
+  const [tour, setTour] = useState<number | null>(null);
   const stars = useStars(STARS_API);
 
   /* breakpoint */
@@ -146,8 +148,11 @@ export function Poster() {
       goTo(idx);
     };
 
+    /* the UI tour is a modal <dialog>: while it is open the poster stays put */
+    const modal = () => !!document.querySelector("dialog[open]");
+
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return; // pinch-zoom
+      if (e.ctrlKey || modal()) return; // pinch-zoom, or scrolling inside the tour
       const t = e.target as HTMLElement;
       if (t.closest?.("textarea") && t.closest("textarea")!.scrollHeight > t.closest("textarea")!.clientHeight) return;
       e.preventDefault();
@@ -165,7 +170,7 @@ export function Poster() {
       (el as HTMLElement | null)?.closest?.("a, button, input, textarea, select, label, [data-no-drag]");
 
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 0 || interactive(e.target)) return;
+      if (e.button !== 0 || interactive(e.target) || modal()) return;
       if (e.pointerType === "mouse") e.preventDefault();
       s.drag = { x: e.clientX, start: s.target, moved: false, id: e.pointerId };
       s.gesture = s.target;
@@ -202,7 +207,7 @@ export function Poster() {
 
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (modal() || t.closest("input, textarea, select, [contenteditable='true'], [role=radiogroup], [role=tablist]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const cur = Math.round(s.target / s.w);
       const next: Record<string, number> = {
@@ -329,11 +334,15 @@ export function Poster() {
       <button
         type="button"
         onClick={() => jump(0)}
-        aria-label="CV Studio - back to start"
-        className="group fixed left-4 top-4 z-50 flex h-8 items-center gap-2.5 hair bg-paper/85 px-2.5 text-ink backdrop-blur-md transition-colors duration-500 ease-bass hover:text-signal md:left-[3vw] md:top-5"
+        aria-label="CV Studio by Liran Zehavi - back to start"
+        className="group fixed left-4 top-4 z-50 flex h-8 items-center gap-2.5 hair bg-paper/85 px-2.5 text-ink backdrop-blur-md md:left-[3vw] md:top-5"
       >
-        <LogoMark className="h-[14px] w-auto" />
-        <span className="t-label hidden font-bold sm:inline">CV Studio</span>
+        <span className="flex items-center gap-2.5 transition-colors duration-500 ease-bass group-hover:text-signal">
+          <LogoMark className="h-[14px] w-auto" />
+          <span className="t-label hidden font-bold sm:inline">CV Studio</span>
+        </span>
+        <span aria-hidden className="hidden h-3.5 w-px bg-ink/30 sm:block" />
+        <span className="t-label hidden font-bold text-ink sm:inline">By Liran Zehavi</span>
       </button>
 
       {/* --- Top-right utility --- */}
@@ -343,7 +352,7 @@ export function Poster() {
       >
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={`${cell} group`} aria-label={`Star on GitHub${stars !== null ? `, ${stars} stars` : ""}`}>
           <span aria-hidden>⭐</span>
-          <span className="hidden sm:inline">Star</span>
+          <span className="hidden lg:inline">Star</span>
           <span className="tnum min-w-[1.5ch] text-meta group-hover:text-signal">{stars ?? "-"}</span>
         </a>
         <a
@@ -352,13 +361,24 @@ export function Poster() {
           rel="noopener noreferrer"
           className="flex items-center gap-2 bg-ink px-3 font-bold text-paper transition-colors duration-500 ease-bass hover:bg-signal"
         >
-          <span className="sm:hidden">Get</span>
-          <span className="hidden sm:inline">Get CV Studio</span>
+          <span className="lg:hidden">Get</span>
+          <span className="hidden lg:inline">Get CV Studio</span>
           <span aria-hidden>↗</span>
         </a>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setTour(active >= 1 && active <= 4 ? active - 1 : 0)}
+          className={`${cell} hair-l font-bold text-ink`}
+        >
+          <span className="md:hidden">UI</span>
+          <span className="hidden md:inline">[ See the UI</span>
+          <span aria-hidden>↗</span>
+          <span className="hidden md:inline">]</span>
+        </button>
         <button type="button" onClick={() => jump(5, "contact-block")} className={`${cell} hair-l`}>
-          <span className="sm:hidden">Talk</span>
-          <span className="hidden sm:inline">Talk Product &amp; AI</span>
+          <span className="xl:hidden">Talk</span>
+          <span className="hidden xl:inline">Talk Product &amp; AI</span>
         </button>
         <button type="button" onClick={() => jump(5, "coffee-block")} className={`${cell} hair-l`} aria-label="Buy me a coffee">
           <span aria-hidden>☕</span>
@@ -382,7 +402,7 @@ export function Poster() {
             <path ref={arrow} fill="#FF3B1D" />
           </svg>
 
-          <Panels active={active} reached={reached} desktop={desktop} stars={stars} jump={jump} />
+          <Panels reached={reached} desktop={desktop} stars={stars} jump={jump} openTour={setTour} />
         </div>
       </div>
 
@@ -429,6 +449,8 @@ export function Poster() {
           {NAMES[active]}
         </p>
       </div>
+
+      <Tour view={tour} setView={setTour} />
     </>
   );
 }

@@ -174,94 +174,6 @@ body {
   }
 }
 
-/* ---------- Sketches ---------- */
-
-.dgm {
-  overflow: visible;
-}
-.dgm * {
-  vector-effect: non-scaling-stroke;
-}
-.dgm .k {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-.dgm .h {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-opacity: 0.4;
-  stroke-width: 1;
-}
-.dgm .s {
-  fill: none;
-  stroke: var(--color-signal);
-  stroke-width: 1.5;
-  stroke-linecap: square;
-}
-.dgm .sf { fill: var(--color-signal); }
-.dgm .kf { fill: var(--color-ink); }
-.dgm .pf { fill: var(--color-paper); }
-.dgm text {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 7px;
-  letter-spacing: 0.14em;
-  fill: var(--color-ink);
-}
-
-.dgm .anim {
-  animation-play-state: paused;
-}
-[data-live="true"] .dgm .anim,
-.sketch:hover .dgm .anim {
-  animation-play-state: running;
-}
-
-/* emphasis on hover: hairline accents become signal */
-.dgm .hot {
-  transition: stroke 0.5s var(--ease), fill 0.5s var(--ease), opacity 0.5s var(--ease);
-}
-.sketch:hover .dgm .hot.k { stroke: var(--color-signal); }
-.sketch:hover .dgm .hot.kf { fill: var(--color-signal); }
-
-@keyframes sweep { to { transform: rotate(360deg); } }
-@keyframes blip {
-  0%, 62%, 100% { opacity: 0.18; }
-  70% { opacity: 1; }
-}
-@keyframes flow { to { stroke-dashoffset: -24; } }
-@keyframes wave { to { transform: translateX(-48px); } }
-@keyframes gate {
-  0%, 40% { stroke-dashoffset: 20; }
-  60%, 100% { stroke-dashoffset: 0; }
-}
-@keyframes switch3 {
-  0%, 26% { transform: translateX(0); }
-  33%, 59% { transform: translateX(56px); }
-  66%, 92% { transform: translateX(112px); }
-  100% { transform: translateX(0); }
-}
-@keyframes scroll-lines {
-  to { transform: translateY(-12px); }
-}
-@keyframes fan {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
-}
-
-.a-sweep { transform-box: view-box; animation: sweep 6s linear infinite; }
-.a-blip { animation: blip 6s linear infinite; }
-.a-flow { stroke-dasharray: 3 5; animation: flow 1.4s linear infinite; }
-.a-wave { animation: wave 3.2s linear infinite; }
-.a-gate { stroke-dasharray: 20; animation: gate 3.2s var(--ease) infinite; }
-.a-switch { animation: switch3 7.5s var(--ease) infinite; }
-.a-scroll { animation: scroll-lines 2.4s linear infinite; }
-.a-fan { animation: fan 2.8s ease-in-out infinite; }
-
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,
@@ -272,6 +184,24 @@ body {
     transition-duration: 0.001ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+/* ---------- UI tour dialog ---------- */
+
+.tour::backdrop {
+  background: rgba(17, 17, 17, 0.62);
+  backdrop-filter: blur(3px);
+}
+.tour[open] {
+  animation: tour-in 0.45s var(--ease);
+}
+@keyframes tour-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* short desktop viewports: keep the crop + callout column inside the panel */
+@media (min-width: 768px) and (max-height: 860px) {
+  .callout-text { font-size: 15px; line-height: 1.45; }
 }
 
 /* ---------- Value callout ---------- */
