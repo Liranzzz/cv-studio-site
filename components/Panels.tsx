@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ContactForm } from "./ContactForm";
-import { HudCrop, RadarCrop, StereoCrop, TailorCrop } from "./ProductUI";
-import { VIEWS } from "./Tour";
 import { LogoMark } from "./Logo";
 import { MobilePen } from "./Pen";
 import { COFFEE_URL, LINKEDIN_URL, REPO_URL, SETUP_COMMAND } from "@/lib/site";
@@ -19,7 +17,7 @@ type Props = {
   desktop: boolean;
   stars: number | null;
   jump: (i: number, anchor?: string) => void;
-  openTour: (view: number) => void;
+  openShots: () => void;
 };
 
 function Panel({ i, seen, children, className = "" }: { i: number; seen: boolean; children: ReactNode; className?: string }) {
@@ -53,12 +51,12 @@ function Callout({
   className?: string;
 }) {
   return (
-    <aside className={`callout ${compact ? "p-6" : "p-5 md:p-6"} ${className}`}>
+    <aside className={`callout ${compact ? "p-6" : "p-6 md:p-7"} ${className}`}>
       <p className="t-label inline-flex shrink-0 items-center gap-2 bg-ink px-2.5 py-1 font-bold text-paper">
         <span aria-hidden className="h-1.5 w-1.5 bg-signal" />
         What it actually does
       </p>
-      <div className={`${compact ? "mt-5 text-[17px]" : "callout-text mt-4 text-[16px]"} space-y-3 leading-[1.5] text-ink`}>
+      <div className="mt-5 space-y-3 text-[17px] leading-[1.5] text-ink">
         <p className="font-semibold">{lines[0]}</p>
         <p className="font-medium">{lines[1]}</p>
       </div>
@@ -97,7 +95,7 @@ function TitlePanel({ seen }: { seen: boolean }) {
 
 /* --- 02-05 --- */
 
-type Quote = { lines: string[]; does: [ReactNode, ReactNode]; crop: (openTour: (v: number) => void) => ReactNode };
+type Quote = { lines: string[]; does: [ReactNode, ReactNode] };
 
 const QUOTES: Quote[] = [
   {
@@ -110,7 +108,6 @@ const QUOTES: Quote[] = [
       "Point CV Studio at the companies you actually want to work for and connect your Gmail job alerts. It scans open roles automatically, pulls every matching position into one clean board, and flags companies you already applied to so you never embarrass yourself by applying twice.",
       "Instead of juggling browser tabs and messy spreadsheets, you see every active lead, status, and follow-up date in one place on your computer.",
     ],
-    crop: (open) => <RadarCrop onTailor={() => open(1)} />,
   },
   {
     lines: [
@@ -121,7 +118,6 @@ const QUOTES: Quote[] = [
       "Paste a job description and CV Studio rewrites your resume and cover letter to highlight the parts of your real background that match that specific role.",
       "Before anything is saved, a built-in fact check compares every line against your master CV and blocks any invented titles, fake skills, or inflated claims. You get a tailored application you can actually defend in an interview.",
     ],
-    crop: () => <TailorCrop />,
   },
   {
     lines: [
@@ -133,7 +129,6 @@ const QUOTES: Quote[] = [
       "Before each call, CV Studio builds a concise interview brief tailored to who you are speaking with (recruiter, hiring manager, or peer) in your preferred language, even if your CV is in another language.",
       "During the video call, your key talking points, metrics, and questions sit in a floating macOS Menu Bar window that stays completely invisible when you share your screen on Zoom, Meet, or Teams.",
     ],
-    crop: () => <HudCrop />,
   },
   {
     lines: [
@@ -144,40 +139,14 @@ const QUOTES: Quote[] = [
       "A lightweight desktop recorder captures the interviewer's voice on one audio channel and your microphone on the other (Mac and Windows), then feeds the call back into CV Studio to surface missed opportunities and sharpen your answers for the next round.",
       "Everything stays stored locally on your machine. Connect your own AI key (Gemini, Claude, or OpenAI), run completely offline with local Ollama, or use the app with zero AI at all.",
     ],
-    crop: () => <StereoCrop />,
   },
 ];
 
-/* A 1:1 crop of the real UI, framed like a plate in an architectural drawing. */
-function UICard({ view, openTour, children }: { view: number; openTour: (v: number) => void; children: ReactNode }) {
-  return (
-    <figure className="border-[1.5px] border-ink bg-card">
-      <figcaption className="flex items-center justify-between gap-3 border-b-[1.5px] border-ink py-1.5 pl-3.5 pr-1.5">
-        <span className="t-label flex min-w-0 items-center gap-2 text-meta">
-          <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-signal" />
-          <span className="truncate">
-            <span className="font-bold text-ink">{VIEWS[view].tab}</span> · Demo data
-          </span>
-        </span>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => openTour(view)}
-          className="t-label h-8 shrink-0 bg-ink px-3 font-bold text-paper transition-colors duration-300 ease-bass hover:bg-signal"
-        >
-          [ Expand Full UI <span aria-hidden>↗</span> ]
-        </button>
-      </figcaption>
-      <div className="p-3.5 md:p-4">{children}</div>
-    </figure>
-  );
-}
-
-function QuotePanel({ i, q, seen, openTour }: { i: number; q: Quote; seen: boolean; openTour: (v: number) => void }) {
+function QuotePanel({ i, q, seen }: { i: number; q: Quote; seen: boolean }) {
   return (
     <Panel i={i} seen={seen}>
       <div className="grid flex-1 grid-cols-1 content-center gap-10 md:grid-cols-12 md:items-center md:gap-x-[4vw]">
-        <figure data-in style={stagger(0)} className="md:col-span-5">
+        <figure data-in style={stagger(0)} className="md:col-span-6">
           <blockquote className="t-quote space-y-[2.2vh] text-ink">
             {q.lines.map((line, k) => (
               <p key={k} className="relative">
@@ -198,10 +167,7 @@ function QuotePanel({ i, q, seen, openTour }: { i: number; q: Quote; seen: boole
           <figcaption className="t-label mt-[3.5vh] text-meta">- A job seeker, before CV Studio</figcaption>
         </figure>
 
-        <div data-in style={stagger(1)} className="flex flex-col gap-4 md:col-span-7">
-          <UICard view={i - 1} openTour={openTour}>
-            {q.crop(openTour)}
-          </UICard>
+        <div data-in style={stagger(1)} className="md:col-span-6">
           <Callout lines={q.does} />
         </div>
       </div>
@@ -267,7 +233,7 @@ function ZoneLabel({ n, title }: { n: string; title: string }) {
   );
 }
 
-function GetTheTool() {
+function GetTheTool({ openShots }: { openShots: () => void }) {
   return (
     <div id="setup-block" className="scroll-mt-24">
       <ZoneLabel n="01" title="Get the tool" />
@@ -283,7 +249,15 @@ function GetTheTool() {
           ↗
         </span>
       </a>
-      <div className="mt-4">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={openShots}
+        className="t-label link-rule mt-2.5 inline-flex items-center gap-1.5 font-semibold text-meta hover:text-ink"
+      >
+        Proof it&rsquo;s actually software (4 screens) <span aria-hidden>↗</span>
+      </button>
+      <div className="mt-3">
         <Terminal />
       </div>
     </div>
@@ -357,7 +331,7 @@ function TalkAndSupport({ stars }: { stars: number | null }) {
   );
 }
 
-function PunchPanel({ seen, stars, jump }: { seen: boolean; stars: number | null; jump: Props["jump"] }) {
+function PunchPanel({ seen, stars, jump, openShots }: { seen: boolean; stars: number | null; jump: Props["jump"]; openShots: () => void }) {
   return (
     <Panel i={5} seen={seen} className="md:pb-[11vh] md:pt-[10.5vh]">
       <div className="flex flex-1 flex-col justify-center gap-10 md:gap-[4.5vh]">
@@ -394,7 +368,7 @@ function PunchPanel({ seen, stars, jump }: { seen: boolean; stars: number | null
         {/* interactive zones */}
         <div data-in style={stagger(1)} className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-x-[4vw]">
           <div className="lg:col-span-5">
-            <GetTheTool />
+            <GetTheTool openShots={openShots} />
           </div>
           <div className="lg:col-span-7">
             <TalkAndSupport stars={stars} />
@@ -405,15 +379,15 @@ function PunchPanel({ seen, stars, jump }: { seen: boolean; stars: number | null
   );
 }
 
-export function Panels({ reached, desktop, stars, jump, openTour }: Props) {
+export function Panels({ reached, desktop, stars, jump, openShots }: Props) {
   const seen = (i: number) => !desktop || i <= reached;
   return (
     <>
       <TitlePanel seen={seen(0)} />
       {QUOTES.map((q, k) => (
-        <QuotePanel key={k} i={k + 1} q={q} seen={seen(k + 1)} openTour={openTour} />
+        <QuotePanel key={k} i={k + 1} q={q} seen={seen(k + 1)} />
       ))}
-      <PunchPanel seen={seen(5)} stars={stars} jump={jump} />
+      <PunchPanel seen={seen(5)} stars={stars} jump={jump} openShots={openShots} />
     </>
   );
 }

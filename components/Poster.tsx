@@ -7,7 +7,7 @@ import { PenGradient } from "./Pen";
 import { useStars } from "@/lib/hooks";
 import { REPO_URL, STARS_API } from "@/lib/site";
 import { Panels, NAMES, PANEL_COUNT } from "./Panels";
-import { Tour } from "./Tour";
+import { ScreenshotsModal } from "./ScreenshotsModal";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -33,7 +33,7 @@ export function Poster() {
   const [desktop, setDesktop] = useState(false);
   const [active, setActive] = useState(0);
   const [reached, setReached] = useState(0);
-  const [tour, setTour] = useState<number | null>(null);
+  const [shots, setShots] = useState(false);
   const stars = useStars(STARS_API);
 
   /* breakpoint */
@@ -148,11 +148,11 @@ export function Poster() {
       goTo(idx);
     };
 
-    /* the UI tour is a modal <dialog>: while it is open the poster stays put */
+    /* the screenshots lightbox is a modal <dialog>: while it is open the poster stays put */
     const modal = () => !!document.querySelector("dialog[open]");
 
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || modal()) return; // pinch-zoom, or scrolling inside the tour
+      if (e.ctrlKey || modal()) return; // pinch-zoom, or the lightbox is open
       const t = e.target as HTMLElement;
       if (t.closest?.("textarea") && t.closest("textarea")!.scrollHeight > t.closest("textarea")!.clientHeight) return;
       e.preventDefault();
@@ -368,11 +368,11 @@ export function Poster() {
         <button
           type="button"
           aria-haspopup="dialog"
-          onClick={() => setTour(active >= 1 && active <= 4 ? active - 1 : 0)}
+          onClick={() => setShots(true)}
           className={`${cell} hair-l font-bold text-ink`}
         >
-          <span className="md:hidden">UI</span>
-          <span className="hidden md:inline">[ See the UI</span>
+          <span className="md:hidden">Proof</span>
+          <span className="hidden md:inline">[ Proof It Exists</span>
           <span aria-hidden>↗</span>
           <span className="hidden md:inline">]</span>
         </button>
@@ -402,7 +402,7 @@ export function Poster() {
             <path ref={arrow} fill="#FF3B1D" />
           </svg>
 
-          <Panels reached={reached} desktop={desktop} stars={stars} jump={jump} openTour={setTour} />
+          <Panels reached={reached} desktop={desktop} stars={stars} jump={jump} openShots={() => setShots(true)} />
         </div>
       </div>
 
@@ -450,7 +450,7 @@ export function Poster() {
         </p>
       </div>
 
-      <Tour view={tour} setView={setTour} />
+      <ScreenshotsModal open={shots} onClose={() => setShots(false)} />
     </>
   );
 }

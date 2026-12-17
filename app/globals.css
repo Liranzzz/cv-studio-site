@@ -186,22 +186,17 @@ body {
   }
 }
 
-/* ---------- UI tour dialog ---------- */
+/* ---------- Screenshots lightbox ---------- */
 
-.tour::backdrop {
-  background: rgba(17, 17, 17, 0.62);
+.shots::backdrop {
+  background: rgba(17, 17, 17, 0.72);
   backdrop-filter: blur(3px);
 }
-.tour[open] {
-  animation: tour-in 0.45s var(--ease);
+.shots[open] {
+  animation: shots-in 0.4s var(--ease);
 }
-@keyframes tour-in {
-  from { opacity: 0; transform: translateY(12px); }
-}
-
-/* short desktop viewports: keep the crop + callout column inside the panel */
-@media (min-width: 768px) and (max-height: 860px) {
-  .callout-text { font-size: 15px; line-height: 1.45; }
+@keyframes shots-in {
+  from { opacity: 0; transform: translateY(10px); }
 }
 
 /* ---------- Value callout ---------- */
